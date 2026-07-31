@@ -1,0 +1,57 @@
+{
+  "name": "av-constructor",
+  "homepage": ".",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AnVar Constructor",
+  "babel": {
+    "presets": [
+      "@babel/preset-env",
+      "@babel/preset-react"
+    ],
+    "plugins": [
+      "babel-plugin-styled-components"
+    ]
+  },
+  "scripts": {
+    "create-react-dist": "webpack",
+    "start-react": "webpack-dev-server --open"
+  },
+  "keywords": [
+    "javascript"
+  ],
+  "author": "Anvar Khakimov",
+  "license": "Private",
+  "dependencies": {
+    "@vkontakte/icons": "^3.1.1",
+    "@vkontakte/vk-bridge": "^2.13.0",
+    "@vkontakte/vk-bridge-react": "^1.0.1",
+    "@vkontakte/vk-mini-apps-router": "^1.7.6",
+    "@vkontakte/vkui": "^7.0.0",
+    "email-validator": "^2.0.4",
+    "firebase": "^9.22.1",
+    "number-format.js": "^2.0.9",
+    "ramda": "^0.30.1",
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "react-json-tree": "^0.20.0",
+    "react-router-dom": "^6.30.3",
+    "styled-components": "^6.3.12"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.0.0",
+    "@babel/preset-env": "^7.0.0",
+    "@babel/preset-react": "^7.0.0",
+    "@vkontakte/vk-miniapps-deploy": "^1.0.2",
+    "babel-loader": "8.0.0",
+    "babel-plugin-styled-components": "^2.1.4",
+    "css-loader": "^1.0.0",
+    "file-loader": "^6.2.0",
+    "html-webpack-plugin": "^3.2.0",
+    "style-loader": "^0.23.0",
+    "url-loader": "^4.1.1",
+    "webpack": "^4.17.1",
+    "webpack-cli": "^3.1.0",
+    "webpack-dev-server": "^3.1.6"
+  }
+}

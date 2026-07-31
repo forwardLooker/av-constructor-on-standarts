@@ -1,0 +1,5 @@
+/node_modules/
+package-lock.json
+custom-elements.json
+# only generated for size check
+my-element.bundled.js
