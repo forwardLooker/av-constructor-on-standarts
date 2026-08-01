@@ -1,55 +1,50 @@
-import React from 'react';
+import React, {useCallback, useEffect} from 'react';
+import styled from 'styled-components';
 
-import {AVElement} from './0-AVElement.js';
+import {UtilFunctions} from '../M/Fundamentals/10-UtilFunctions.js'
 
-export class AVContextMenu extends AVElement {
-  static styles = {
-    contextMenuItem: this.styled.div`
+const ContextMenuItem = styled.div`
       &:hover {
         background: #98acc1;
       }
-    `
-  }
-  static defaultProps = {
-    items: [],
-    contextMenuEvent: null,
-    onItemSelectFunc: this.noop
-  }
+    `;
 
-  //render
+export function AVContextMenu(props) {
+  const {
+    items = [],
+    contextMenuEvent = null,
+    onItemSelectFunc = UtilFunctions.noop
+  } = props;
   
-  componentDidMount() {
-    window.addEventListener('click', this._onCloseWithoutSelect);
-  }
-
-  // TODO подобрать цвета и отступы а так очень похоже на нативное контекст меню
-  render() {
-    return (
-      <div
-        className="pos-abs flex-1 col pad-2-0 z-index-1000000 font-size-14px bg-context-menu cursor-default"
-        style={{
-          top: this.props.contextMenuEvent.pageY + 'px',
-          left: this.props.contextMenuEvent.pageX + 'px'
-        }}
-      >
-        {this.props.items.map(meniItem => (
-          <AVContextMenu.styles.contextMenuItem
-            className="contextMenuItem pad-4-12"
-            key={meniItem}
-            onClick={e => this.props.onItemSelectFunc(meniItem)}
-          >
-            {meniItem}
-          </AVContextMenu.styles.contextMenuItem>
-        ))}
-      </div>
-    )
-  }
-
-  _onCloseWithoutSelect = (e) => {
-    window.removeEventListener('click', this._onCloseWithoutSelect);
+  const _onCloseWithoutSelect = useCallback((e) => {
+    window.removeEventListener('click', _onCloseWithoutSelect);
     if (!e.target.classList.contains('contextMenuItem')) {
-      this.props.onItemSelectFunc(false);
+      onItemSelectFunc(false);
     }
-  }
+  })
+  
+  useEffect(() => {
+    window.addEventListener('click', _onCloseWithoutSelect);
+  }, [])
+  
+  return (
+    <div
+      className="pos-abs flex-1 col pad-2-0 z-index-1000000 font-size-14px bg-context-menu cursor-default"
+      style={{
+        top: contextMenuEvent.pageY + 'px',
+        left: contextMenuEvent.pageX + 'px'
+      }}
+    >
+      {items.map(meniItem => (
+        <ContextMenuItem
+          className="contextMenuItem pad-4-12"
+          key={meniItem}
+          onClick={e => onItemSelectFunc(meniItem)}
+        >
+          {meniItem}
+        </ContextMenuItem>
+      ))}
+    </div>
+  )
 
 }

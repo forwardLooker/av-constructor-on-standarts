@@ -1,26 +1,23 @@
 import React from 'react';
+import {UtilFunctions} from '../M/Fundamentals/10-UtilFunctions.js'
 
-import {AVElement} from './0-AVElement.js';
-
-export class AVLabel extends AVElement {
-  static defaultProps = {
-    className: "", // используется для дополнительныз классов
-    color: null,
-    justifyMode: "center" // enum [start, center, end]
-  }
+export function AVLabel(props) {
+  const {
+    className = "",
+    color = null,
+    justifyMode = "center"
+  } = props;
   
-  render() {
-    return (
-      <label className={`inline-block row
-         justify-${this.props.justifyMode}
+  return (
+    <label className={`inline-block row
+         justify-${justifyMode}
          align-center
          color-gaz-text-primary
-         ${this.props.className}`}
-        {...this.R.omit(['className', 'justifyMode'], this.props)}
-        style={this.props.color ? ({ color: this.props.color }) : null}
-      >
-        {this.props.children}
-      </label>
-    )
-  }
+         ${className}`}
+      {...UtilFunctions.R.omit(['className', 'justifyMode'], props)}
+      style={color ? ({ color: color }) : null}
+    >
+      {props.children}
+    </label>
+  )
 }

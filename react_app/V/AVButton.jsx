@@ -1,10 +1,7 @@
 import React from 'react';
+import styled from 'styled-components';
 
-import {AVElement} from './0-AVElement.js';
-
-export class AVButton extends AVElement {
-  static styles = {
-    standartButton: this.styled.button`
+const StandartButton = styled.button`
       display: inline-block;
       text-align: center;
       color: white;
@@ -30,14 +27,12 @@ export class AVButton extends AVElement {
       &:disabled {
         opacity: 0.20;
       }
-    `
-  }
+    `;
 
-  render() {
-    return (
-      <AVButton.styles.standartButton {...this.props}>
-        {this.props.children}
-      </AVButton.styles.standartButton>
-    )
-  }
+export function AVButton(props) {
+  return (
+    <StandartButton {...props}>
+      {props.children}
+    </StandartButton>
+  )
 }
