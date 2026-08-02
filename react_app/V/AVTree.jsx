@@ -39,7 +39,7 @@ export function AVTree(props) {
   } = props;
   
   const [itemsCloned, setItemsCloned] = useState([]);
-  const [selectedItem, setSelectedItem] = useState(null);
+  let [selectedItem, setSelectedItem] = useState();
   
  const expandAllRowsByNestedLevel = useCallback((items, level) => {
     if (!items || level === 0) return;
@@ -55,6 +55,10 @@ export function AVTree(props) {
       expandAllRowsByNestedLevel(itemsCloned, expandAllRowsNestedLevel);
     }
     setItemsCloned(itemsCloned)
+  }, [items]);
+  
+  useEffect(() => {
+    cloneAndPrepareItems()
   }, [items]);
     
   const toggleExpand = useCallback((i) => {
@@ -124,11 +128,7 @@ export function AVTree(props) {
         })}
       </div>
     )
-  }, [itemsCloned])
-  
-  useEffect(() => {
-    cloneAndPrepareItems()
-  }, [items]);
-  
+  }, [itemsCloned, selectedItem])
+    
   return (renderNestedItems())
 }
