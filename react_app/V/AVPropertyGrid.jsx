@@ -113,7 +113,7 @@ export function AVPropertyGrid(props) {
         ))}
       </div>
     )
-  }, [inspectedItem, propertyItems, toggleExpand]);
+  }, [inspectedItem, propertyItems, toggleExpand, renderPropGridField]);
   
   return (renderNestedItems())
 

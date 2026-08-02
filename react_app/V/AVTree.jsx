@@ -64,7 +64,7 @@ export function AVTree(props) {
   const toggleExpand = useCallback((i) => {
     i.expanded = !i.expanded;
     setItemsCloned([...itemsCloned]);
-  });
+  }, [itemsCloned]);
   
   const toggleSelect = useCallback((e, newSelectedItem) => {
     if (selectedItem !== newSelectedItem) {
@@ -128,7 +128,7 @@ export function AVTree(props) {
         })}
       </div>
     )
-  }, [itemsCloned, selectedItem])
+  }, [itemsCloned, toggleExpand, toggleSelect, onRowContextMenu])
     
   return (renderNestedItems())
 }
