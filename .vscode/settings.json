@@ -4,5 +4,8 @@
     "editor.autoIndent": "none",
     "editor.detectIndentation": false,
     "editor.formatOnPaste": true,
-    "editor.formatOnType": true
+    "editor.formatOnType": true,
+    "npm.enableRunFromFolder": true,
+    "npm.packageManager": "npm",
+    "debug.javascript.codelens.npmScripts": "all"
 }

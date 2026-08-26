@@ -519,7 +519,7 @@ export class AVObjectDocument extends AVItem {
               <div className='_tab-head row' style={fieldItem.tabHeadStyle}>
                 {fieldItem.items.map(tab => tab && (
                   <div
-                    className={['_tab-head-item', 'pad-4-8',
+                    className={['_tab-head-item cursor-default', 'pad-4-8',
                       (fieldItem.selectedTabLabel === tab.label) && !tab.redirectToUrl ? 'border-2' : 'border',
                       (fieldItem.selectedTabLabel === tab.label) && !tab.redirectToUrl ? 'font-weight-500' : ''
                     ].join(' ')}
@@ -1919,6 +1919,29 @@ export class AVObjectDocument extends AVItem {
                   ></AVField>
                   <AVField
                     fieldItem={{
+                      label: 'sourceObjDocPropName',
+                      dataType: 'string',
+                    }}
+                    value={itemSelected.map?.sourceObjDocPropName}
+                    onChangeFunc={(value) => itemSelected.map.sourceObjDocPropName = value}
+                    onBlurFunc={e => {
+                      this.Host.$hostElement.forceUpdate();
+                    }}
+                  ></AVField>
+
+                  <AVField
+                    fieldItem={{
+                      label: 'sourceThisStateName',
+                      dataType: 'string',
+                    }}
+                    value={itemSelected.map?.sourceThisStateName}
+                    onChangeFunc={(value) => itemSelected.map.sourceThisStateName = value}
+                    onBlurFunc={e => {
+                      this.Host.$hostElement.forceUpdate();
+                    }}
+                  ></AVField>
+                  <AVField
+                    fieldItem={{
                       label: 'sourceClassName',
                       dataType: 'string',
                     }}
@@ -2167,7 +2190,7 @@ export class AVObjectDocument extends AVItem {
                           gridColumnWidth: '400px',
                         }, {
                           name: 'actionHandlerFunction',
-                          label: 'actionHandlerFunction(this, item, $objectDocument, e||e[], sourceAVFieldComponent, sourceObjDoc)',
+                          label: 'actionHandlerFunction(this, item, $objectDocument, e||e[], sourceAVFieldComponent, sourceItem, sourceObjDoc)',
                           dataType: 'string',
                           variant: 'textarea'
                         }]
@@ -4345,13 +4368,13 @@ export class AVObjectDocument extends AVItem {
     }
   }
   
-  activateActionHandler = ({ e, actionName, sourceAVFieldComponent, sourceObjDoc }) => {
+  activateActionHandler = ({ e, actionName, sourceAVFieldComponent, sourceItem, sourceObjDoc }) => {
     console.log(`AVObjectDocument.activateActionHandler() ${actionName} this.actionHandlerList:`, this.actionHandlerList);
     if (this.actionHandlerList[actionName]) {
       this.actionHandlerList[actionName].forEach(({ item, listenerAVFieldComponent, actionHandlerFunction }) => {
-        let f = new Function('item', '$objectDocument', 'e', 'sourceAVFieldComponent', 'sourceObjDoc', actionHandlerFunction);
+        let f = new Function('item', '$objectDocument', 'e', 'sourceAVFieldComponent', 'sourceItem', 'sourceObjDoc', actionHandlerFunction);
         f = f.bind(listenerAVFieldComponent);
-        f(item, this, e, sourceAVFieldComponent, sourceObjDoc);
+        f(item, this, e, sourceAVFieldComponent, sourceItem, sourceObjDoc);
 
       })
     }

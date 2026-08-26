@@ -1,17 +1,11 @@
 import React from 'react';
 import './AVIcon.css';
 
-import {AVElement} from '../0-AVElement.js';
+import { UtilFunctions } from '../../M/Fundamentals/10-UtilFunctions.js';
 // import Briefcase from './briefcase-svgrepo-com.svg'
 
-export class AVIcon extends AVElement {
-  static defaultProps = {
-    name: '',
-    fillColor: null,
-    attributes: null,
-  }
 // em	Размер шрифта родительского элемента
-  iconSet = {
+const iconSet = {
     treeArrow: () => ( // в дереве AVTree и пропертиГриде AVPropertyGrid
       <svg width="18px" height="18px" focusable="false" aria-hidden="true" viewBox="0 0 24 24">
         <path d="M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"></path>
@@ -841,12 +835,15 @@ export class AVIcon extends AVElement {
   }
 
 
-  render() {
-    const SVG = this.iconSet[this.props.name]();
-    return (
-      <div className={`_av-icon-root flex-shrink-0 row align-center justify-center overflow-hidden ${this.props.className || ''}`} {...this.R.omit(['className', 'fillColor'], this.props)}>
-        {SVG}
-      </div>
-    )
-  }
+export function AVIcon(props) {
+  const {
+    name = '',
+    className = '',
+  } = props;
+  const SVG = iconSet[name]();
+  return (
+    <div className={`_av-icon-root flex-shrink-0 row align-center justify-center overflow-hidden ${className}`} {...UtilFunctions.R.omit(['className', 'fillColor'], props)}>
+      {SVG}
+    </div>
+  )
 }
