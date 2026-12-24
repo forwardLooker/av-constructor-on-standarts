@@ -251,10 +251,10 @@ class AVFieldOriginal extends AVItem {
       const activateConstructor = (item) => {
         item.actionListeners?.forEach(({ actionName, actionHandlerFunction }) => {
           if (actionName === 'constructor') {
-            let f = new Function('item', '$objectDocument', actionHandlerFunction);
+            let f = new Function('item', '$objectDocument', 'React', actionHandlerFunction);
             f = f.bind(this);
             try {
-              f(item, this.props.$objectDocument);
+              f(item, this.props.$objectDocument, React);
             } catch (error) {
               console.log('AVField constructor() actionHandlerFunction', error)
             }
@@ -388,6 +388,15 @@ class AVFieldOriginal extends AVItem {
                 let onLoadFunc = new Function('objDocArr', 'item', '$objectDocument', i.map.onLoadFunction);
                 onLoadFunc = onLoadFunc.bind(this);
                 onLoadFunc(objDocArr, i, this.props.$objectDocument);
+              }
+              // Должно быть вырезано при сохранение дизайна, а использоваться в actionListeners
+              i._reFetchMapData = async () => {
+                let objDocArr = await classItem.getObjectDocuments();
+                if (i.map.transformationFunction) {
+                  const transformation = new Function('objDocArr', i.map.transformationFunction);
+                  objDocArr = transformation(objDocArr);
+                }
+                this.state.sourceClassObjectDocuments[`${i.map.sourceClassName} - ${i.map.transformationFunction}`] = objDocArr;
               }
 
             } 
@@ -537,6 +546,9 @@ class AVFieldOriginal extends AVItem {
   }
   
   _renderOneDivInDivItem = (i, idx, objDoc) => {
+    if (i.null) {
+      return null
+    }
     if (i.viewItemType === 'vertical-layout') {
       if (!i.items || i.items?.length === 0) {
         i.items =[{viewItemType: 'space div'}]
@@ -821,14 +833,16 @@ class AVFieldOriginal extends AVItem {
         } else if (i.map?.sourceThisStateName) {
           arrayFromSource = this.state[i.map.sourceThisStateName];
           if (i.map.transformationFunction && arrayFromSource) {
-            const transformation = new Function('objDocArr', i.map.transformationFunction);
-            arrayFromSource = transformation(arrayFromSource);
+            let transformation = new Function('objDocArr', 'sourceObjDocFromMap', i.map.transformationFunction);
+            transformation = transformation.bind(this);
+            arrayFromSource = transformation(arrayFromSource, objDocFromMap);
           }
         } else if (i.map?.sourceObjDocPropName) {
           arrayFromSource = objDocFromMap[i.map.sourceObjDocPropName];
           if (i.map.transformationFunction && arrayFromSource) {
-            const transformation = new Function('objDocArr', i.map.transformationFunction);
-            arrayFromSource = transformation(arrayFromSource);
+            let transformation = new Function('objDocArr', 'sourceObjDocFromMap', i.map.transformationFunction);
+            transformation = transformation.bind(this);
+            arrayFromSource = transformation(arrayFromSource, objDocFromMap);
           }
         }
         return arrayFromSource?.map((objDoc, oIdx) => {
@@ -2703,7 +2717,7 @@ class AVFieldOriginal extends AVItem {
           <AVFieldOriginal.styles.input
             className="flex-1"
             autoComplete="off"
-            value={value?.name}
+            value={value?.name || value?.["Название"]}
             readOnly
           ></AVFieldOriginal.styles.input>
           <AVButton onClick={() => this.showClass(fieldItem.variantItemReference)} disabled={readOnly}>
@@ -2718,7 +2732,7 @@ class AVFieldOriginal extends AVItem {
           <AVFieldOriginal.styles.input
             className="flex-1"
             autoComplete="off"
-            value={value?.name}
+            value={value?.name || value?.["Название"]}
             readOnly
           ></AVFieldOriginal.styles.input>
           <AVButton onClick={() => this.showItemStructure(fieldItem.variantItemReference)} disabled={readOnly}>

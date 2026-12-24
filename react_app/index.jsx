@@ -13,10 +13,6 @@ import vkBridge from '@vkontakte/vk-bridge';
 
 import '@vkontakte/vkui/dist/vkui.css';
 
-import { store } from './VM/store.js'
-import { Provider } from 'react-redux'
-
-
 let config;
 let host;
 let vkClass;
@@ -27,16 +23,10 @@ export class App extends React.PureComponent {
   }
   render() {
     if (!this.state.router) {
-      return (
-        <Provider store={store}>
-          <AVHost appRef={this} hostItem={host} vkClass={vkClass} config={config} itemFullScreenMode={window.vk_app ? true : false}></AVHost>
-        </Provider>
-      )
+      return (<AVHost appRef={this} hostItem={host} vkClass={vkClass} config={config} itemFullScreenMode={window.vk_app ? true : false}></AVHost>)
     } else {
       return (
-        <Provider store={store}>
-          <RouterProvider router={this.state.router} />
-        </Provider>
+        <RouterProvider router={this.state.router} />
       )
     }
   }
@@ -71,11 +61,18 @@ async function vkStart () {
     const vkFriendsClassInConfig = host.findDeepObjInItemsBy({ name: 'Друзья' }, { items: initBaseDomainInConfig.items }); 
     const vkUserClassInConfig = host.findDeepObjInItemsBy({ name: 'Пользователь' }, { items: initBaseDomainInConfig.items });
     
+    const vkDealLog = host.findDeepObjInItemsBy({ name: 'Деловой log' }, { items: initBaseDomainInConfig.items });
+    const vkDealList = host.findDeepObjInItemsBy({ name: 'Список дел' }, { items: initBaseDomainInConfig.items });
+
+    
     await appUserDomainItem.createClassCopyFromReferenceWithData(vkMainBaseClassInConfig.reference),
 
     await appUserDomainItem.createClassCopyFromReference(vkSystemLogClassInConfig.reference),
     await appUserDomainItem.createClassCopyFromReference(vkFriendsClassInConfig.reference),
     await appUserDomainItem.createClassCopyFromReference(vkUserClassInConfig.reference),
+
+    await appUserDomainItem.createClassCopyFromReference(vkDealLog.reference),
+    await appUserDomainItem.createClassCopyFromReferenceWithData(vkDealList.reference),
     
     config = await host.getConfig();
     appUserDomainInConfig = host.findDeepObjInItemsBy({ name: vkAppUserDomainName }, { items: config });

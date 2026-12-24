@@ -24,9 +24,18 @@ export class AVClass extends AVItem {
     onChangeFunc: this.noop,
     
     byClassName: '',
+    byDomainId: '',
+    
+    currentViewName: '',
+    viewOptions: {
+      AVClassPanelIsHidden: false,
+      onlyLinearChart: false,
+      linearChartDate: null,
+      linearChartAmount: null
+    }
   }
   state = {
-    currentViewName: this.props.classItem?.defaultViewName || '',
+    currentViewName: this.props.currentViewName || this.props.classItem?.defaultViewName || '',
     fieldDescriptors: this.props.classItem?.metadata?.fieldDescriptors || [],
     objectDocuments: this.props.classItem?.data || [],
     filteredObjectDocuments: [],
@@ -51,10 +60,10 @@ export class AVClass extends AVItem {
   async componentDidMount() {
     console.log('AVClass componentDidMount, props:', this.props);
     if (this.props.byClassName) {
-      const classItem = this.Host.getClassByName(this.props.byClassName);
+      const classItem = this.Host.getClassByName(this.props.byClassName, this.props.byDomainId);
       this.state.classItem = classItem;
       await this._loadGridData();
-      this.setState({ currentViewName: classItem.defaultViewName }, () => {
+      this.setState({ currentViewName: this.props.currentViewName || classItem.defaultViewName }, () => {
         // было для vk
       });
 
@@ -108,7 +117,7 @@ export class AVClass extends AVItem {
         //   ['2007', 1030, 540]
         // ]);
         
-        let dataset = this.state.objectDocuments.map(obj => ([obj['Дата'], Number(obj['Сумма'])]));
+        let dataset = this.state.objectDocuments.map(obj => ([obj[this.props.viewOptions?.linearChartDate || this.state.linearChartDate], Number(obj[this.props.viewOptions?.linearChartAmount || this.state.linearChartAmount])]));
         dataset = dataset.sort((a, b) => {
           if (((new Date(a[0])) < (new Date(b[0])))) {
             return -1
@@ -196,28 +205,30 @@ export class AVClass extends AVItem {
   render() {
     return (
       <div className="_av-class-root pos-rel flex-1 col">
-        <AVClassPanel
-          classItem={this.props.classItem || this.state.classItem}
-          onClassViewChangedFunc={viewName => this.setState({currentViewName: viewName})}
-          onCreateFunc={(e) => { const classItem = this.props.classItem || this.state.classItem; this.setState({ selectedObjectDocument: classItem.getNewObjectDocument() }) }}
-          onCancelFunc={this.props.onCancelFunc}
-          onSearchFunc={searchStr => {
-            if (searchStr) {
-              const filteredObjectDocuments = this.state.objectDocuments.filter(objData => {
-                return objData['Название']?.includes(searchStr) || objData['Описание']?.includes(searchStr)
-              });
-              if (filteredObjectDocuments.length > 0) {
-                this.setState({ filteredObjectDocuments })
+        {!this.props.viewOptions?.AVClassPanelIsHidden && (
+          <AVClassPanel
+            classItem={this.props.classItem || this.state.classItem}
+            onClassViewChangedFunc={viewName => this.setState({ currentViewName: viewName })}
+            onCreateFunc={(e) => { const classItem = this.props.classItem || this.state.classItem; this.setState({ selectedObjectDocument: classItem.getNewObjectDocument() }) }}
+            onCancelFunc={this.props.onCancelFunc}
+            onSearchFunc={searchStr => {
+              if (searchStr) {
+                const filteredObjectDocuments = this.state.objectDocuments.filter(objData => {
+                  return objData['Название']?.includes(searchStr) || objData['Описание']?.includes(searchStr)
+                });
+                if (filteredObjectDocuments.length > 0) {
+                  this.setState({ filteredObjectDocuments })
+                }
+              } else {
+                this.setState({ filteredObjectDocuments: [] })
               }
-            } else {
-              this.setState({ filteredObjectDocuments: [] })
-            }
-          }}
-          onTabChangeFunc={tabName => {
-            const classItemByTab = this.Host.getClassByName(tabName);
-            this.props.onChangeFunc(classItemByTab);
-          }}
-        ></AVClassPanel>
+            }}
+            onTabChangeFunc={tabName => {
+              const classItemByTab = this.Host.getClassByName(tabName);
+              this.props.onChangeFunc(classItemByTab);
+            }}
+          ></AVClassPanel>
+        )}
         {this._renderView()}
         {this.state.isParametersPanelOpened && this._renderParametersPanel(this.state.ParametersPanelrender)}
       </div>
@@ -297,39 +308,43 @@ export class AVClass extends AVItem {
   _renderCharts() {
     return (
       <div className='col'>
-        <div className="row flex-wrap">
-          {this.state.fieldDescriptors.map(fd => {
-            return (
-              <div key={fd.name} className="margin-left-16" id={`chart_div_${fd.name}`}>Charts</div>
-            )
-          })}
-        </div>
-        
-        <div className="row">
-          <div className="flex-1 col">
-            <AVLabel className="margin-bottom-8">Линейный график</AVLabel>
-            <div className='row'>
-              <AVField
-                fieldItem={{
-                  label: 'name Даты',
-                  dataType: 'string',
-                }}
-                value={this.state.linearChartDate}
-                onChangeFunc={(value) => this.setState({ linearChartDate: value })}
-              ></AVField>
-              <AVField
-                fieldItem={{
-                  label: 'name Суммы',
-                  dataType: 'string',
-                }}
-                value={this.state.linearChartAmount}
-                onChangeFunc={(value) => this.setState({ linearChartAmount: value })}
-              ></AVField>
-              <AVButton onClick={() => {this.setState({isLinearChartVisible: true})}}>Построить</AVButton>
+        {!this.props.viewOptions?.onlyLinearChart && (
+          <div className="row flex-wrap">
+            {this.state.fieldDescriptors.map(fd => {
+              return (
+                <div key={fd.name} className="margin-left-16" id={`chart_div_${fd.name}`}>Charts</div>
+              )
+            })}
+          </div>
+        )}
+        {!this.props.viewOptions?.onlyLinearChart && (
+          <div className="row">
+            <div className="flex-1 col">
+              <AVLabel className="margin-bottom-8">Линейный график</AVLabel>
+              <div className='row'>
+                <AVField
+                  fieldItem={{
+                    label: 'name Даты',
+                    dataType: 'string',
+                  }}
+                  value={this.state.linearChartDate}
+                  onChangeFunc={(value) => this.setState({ linearChartDate: value })}
+                ></AVField>
+                <AVField
+                  fieldItem={{
+                    label: 'name Суммы',
+                    dataType: 'string',
+                  }}
+                  value={this.state.linearChartAmount}
+                  onChangeFunc={(value) => this.setState({ linearChartAmount: value })}
+                ></AVField>
+                <AVButton onClick={() => { this.setState({ isLinearChartVisible: true }) }}>Построить</AVButton>
+              </div>
             </div>
           </div>
-        </div>
-        {this.state.isLinearChartVisible && (
+        )}
+
+        {(this.state.isLinearChartVisible || this.props.viewOptions?.onlyLinearChart) && (
           <div id="curve_chart" style={{ width: '900px', height: '500px' }}>LineChart</div>
         )}
 

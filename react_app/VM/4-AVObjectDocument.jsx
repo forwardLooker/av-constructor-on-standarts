@@ -252,7 +252,7 @@ export class AVObjectDocument extends AVItem {
           <div className={`${this.props.noOkCancelPanel ? 'no-display' : 'row'} justify-end`}>
             <div className="row align-center justify-center">
               {this._renderButtonsByServices()}
-              {!window.vk_app && (
+              {(!window.vk_app || this.props.classItem.name === 'Список дел') && (
                 <>
                   <AVButton onClick={this.saveAndClose}>OK</AVButton>
                   <AVButton onClick={this.closeWithoutSave}>Отмена</AVButton>
@@ -1965,7 +1965,7 @@ export class AVObjectDocument extends AVItem {
 
                   <AVField
                     fieldItem={{
-                      label: 'transformationFunction(return objDocArr)',
+                      label: 'transformationFunction(objDocArr, sourceObjDocFromMap, this)(return objDocArr)',
                       dataType: 'string',
                       variant: 'textarea'
                     }}
@@ -2190,7 +2190,7 @@ export class AVObjectDocument extends AVItem {
                           gridColumnWidth: '400px',
                         }, {
                           name: 'actionHandlerFunction',
-                          label: 'actionHandlerFunction(this, item, $objectDocument, e||e[], sourceAVFieldComponent, sourceItem, sourceObjDoc)',
+                          label: 'actionHandlerFunction(this, item, $objectDocument, React, e||e[], sourceAVFieldComponent, sourceItem, sourceObjDoc)',
                           dataType: 'string',
                           variant: 'textarea'
                         }]
@@ -4088,6 +4088,9 @@ export class AVObjectDocument extends AVItem {
         insertIndex = 1 + this.state.designDropTargetLevel2.container.items.findIndex(i => i === this.state.designDropTargetLevel2)
       }
       this.state.designDropTargetLevel2.container.items.splice(insertIndex, 0, this.state.designDragElement);
+      if (this.state.designDropTargetLevel2.container === this.state.designDragContainer && cutIndex > insertIndex) {
+        cutIndex = cutIndex + 1;
+      }
       
     } else {
       if (this.state.designDropSide === 'left' || this.state.designDropSide === 'right') {
@@ -4272,11 +4275,21 @@ export class AVObjectDocument extends AVItem {
     this._removeContainerReference(this.state.designJson);
     this._removeDomElementReference(this.state.designJson);
     this._removeVirtualDomElementReference(this.state.designJson);
+    this._removeReFetchMapData(this.state.designJson);
     await this.state._objectDocument.saveDesignJson(this.deepClone(this.state.designJson));
     this._addContainerReference(this.state.designJson);
     this.forceUpdate(); // add dom references
   }
-
+  
+  _removeReFetchMapData = (layoutElememt) => {
+    delete layoutElememt._reFetchMapData;
+    if (layoutElememt.items) {
+      layoutElememt.items.forEach(i => {
+        this._removeReFetchMapData(i);
+      })
+    }
+  }
+  
   _removeDomElementReference = (layoutElememt) => {
     delete layoutElememt.domElement;
     if (layoutElememt.items) {
