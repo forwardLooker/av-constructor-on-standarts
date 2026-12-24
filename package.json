@@ -23,6 +23,7 @@
   "author": "Anvar Khakimov",
   "license": "Private",
   "dependencies": {
+    "@reduxjs/toolkit": "^2.12.0",
     "@vkontakte/icons": "^3.1.1",
     "@vkontakte/vk-bridge": "^2.13.0",
     "@vkontakte/vk-bridge-react": "^1.0.1",
@@ -35,6 +36,7 @@
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-json-tree": "^0.20.0",
+    "react-redux": "^9.3.0",
     "react-router-dom": "^6.30.3",
     "styled-components": "^6.3.12"
   },

@@ -13,6 +13,10 @@ import vkBridge from '@vkontakte/vk-bridge';
 
 import '@vkontakte/vkui/dist/vkui.css';
 
+import { store } from './VM/store.js'
+import { Provider } from 'react-redux'
+
+
 let config;
 let host;
 let vkClass;
@@ -23,10 +27,16 @@ export class App extends React.PureComponent {
   }
   render() {
     if (!this.state.router) {
-      return (<AVHost appRef={this} hostItem={host} vkClass={vkClass} config={config} itemFullScreenMode={window.vk_app ? true : false}></AVHost>)
+      return (
+        <Provider store={store}>
+          <AVHost appRef={this} hostItem={host} vkClass={vkClass} config={config} itemFullScreenMode={window.vk_app ? true : false}></AVHost>
+        </Provider>
+      )
     } else {
       return (
-        <RouterProvider router={this.state.router} />
+        <Provider store={store}>
+          <RouterProvider router={this.state.router} />
+        </Provider>
       )
     }
   }

@@ -5,6 +5,9 @@ import { ObjectDocument } from './4-ObjectDocument.js';
 
 import vkBridge from '@vkontakte/vk-bridge';
 
+import { store } from '../VM/0-store.js';
+import { setUser } from '../VM/0-store-features/user/userSlice.js';
+
 
 
 export class Host extends Item {
@@ -22,9 +25,12 @@ export class Host extends Item {
       if (user) {
         // this.user = user;
         Item.user = user;
+        store.dispatch(setUser(user));
       } else {
         // this.user = null;
         Item.user = null;
+        store.dispatch(setUser(null));
+
       }
       this.fire('user-state-changed', user);
     });

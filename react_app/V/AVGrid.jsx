@@ -152,6 +152,9 @@ export const AVGrid = forwardRef(function AVGrid(props, ref) {
           nextItems = clonedItemsRef.current.sort((a, b) => a[column.name] - b[column.name])
         } else if (column.dataType === 'boolean') {
           nextItems = clonedItemsRef.current.sort((a, b) => !b[column.name] - !a[column.name])
+        } else if (column.variant === 'date' || column.variant === 'vk-date-input') {
+          nextItems = clonedItemsRef.current.sort((a, b) => new Date(a[column.name]) - new Date(b[column.name]))
+
         } else {
           nextItems = sortAscend(clonedItemsRef.current)
         }
@@ -165,6 +168,9 @@ export const AVGrid = forwardRef(function AVGrid(props, ref) {
           nextItems = clonedItemsRef.current.sort((a, b) => b[column.name] - a[column.name])
         } else if (column.dataType === 'boolean') {
           nextItems = clonedItemsRef.current.sort((a, b) => !a[column.name] - !b[column.name])
+        } else if (column.variant === 'date' || column.variant === 'vk-date-input') {
+          nextItems = clonedItemsRef.current.sort((a, b) => new Date(b[column.name]) - new Date(a[column.name]))
+
         } else {
           nextItems = sortDescend(clonedItemsRef.current)
         }
@@ -504,6 +510,9 @@ export const AVGrid = forwardRef(function AVGrid(props, ref) {
               nextItems = clonedItemsRef.current.sort((a, b) => a[column.name] - b[column.name])
             } else if (column.dataType === 'boolean') {
               nextItems = clonedItemsRef.current.sort((a, b) => !b[column.name] - !a[column.name])
+            } else if (column.variant === 'date' || column.variant === 'vk-date-input') {
+              nextItems = clonedItemsRef.current.sort((a, b) => new Date(a[column.name]) - new Date(b[column.name]))
+
             } else {
               nextItems = sortAscend(clonedItemsRef.current)
             }
@@ -516,6 +525,8 @@ export const AVGrid = forwardRef(function AVGrid(props, ref) {
               nextItems = clonedItemsRef.current.sort((a, b) => b[column.name] - a[column.name])
             } else if (column.dataType === 'boolean') {
               nextItems = clonedItemsRef.current.sort((a, b) => !a[column.name] - !b[column.name])
+            } else if (column.variant === 'date' || column.variant === 'vk-date-input') {
+              nextItems = clonedItemsRef.current.sort((a, b) => new Date(b[column.name]) - new Date(a[column.name]))
             } else {
               nextItems = sortDescend(clonedItemsRef.current)
             }
